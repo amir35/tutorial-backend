@@ -1,0 +1,25 @@
+apiVersion: tekton.dev/v1
+kind: TaskRun
+
+metadata:
+  name: git-clone-run                                       # this is execution instance of the Task
+
+spec:
+
+  taskRef:
+    name: git-clone                                         # we are asking it to run the Task named "git-clone" in the cluster
+
+  params:
+    - name: url
+      value: https://github.com/amir35/tutorial-backend.git
+
+    - name: revision
+      value: main
+
+    - name: deleteExisting
+      value: "true"
+
+  workspaces:
+    - name: output
+      persistentVolumeClaim:
+        claimName: tutorial-workspace-pvc                   # Taskrun is saying to use this pvc for Output workspace
