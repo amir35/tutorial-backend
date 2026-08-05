@@ -5,4 +5,4 @@ metadata:
   name: tutorial-config
 
 data:
-  DB_URL: "jdbc:oracle:thin:@166.87.248.243:1521/orcl"
+  DB_URL: "jdbc:h2:mem:testdb"
