@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tutorial-backend
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: tutorial-backend
+
+  template:
+    metadata:
+      labels:
+        app: tutorial-backend
+
+    spec:
+      containers:
+        - name: tutorial-backend
+
+          image: image-registry.openshift-image-registry.svc:5000/amirahmad2204-dev/tutorial-backend:latest
+
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8080
+
+          env:
+            - name: DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tutorial-config
+                  key: DB_URL
+
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: tutorial-secret
+                  key: DB_USERNAME
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: tutorial-secret
+                  key: DB_PASSWORD
