@@ -54,13 +54,13 @@ spec:
         - name: source
           workspace: shared-workspace
 
-    - name: kaniko-build
+    - name: buildah-build
 
       runAfter:
         - build-project
 
       taskRef:
-        name: kaniko
+        name: buildah
 
       params:
         - name: IMAGE
@@ -71,6 +71,12 @@ spec:
 
         - name: CONTEXT
           value: repo
+
+        - name: STORAGE_DRIVER
+          value: vfs
+
+        - name: FORMAT
+          value: docker
 
       workspaces:
         - name: source

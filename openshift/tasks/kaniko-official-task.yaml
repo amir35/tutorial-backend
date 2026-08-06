@@ -44,6 +44,26 @@ spec:
     - name: IMAGE_URL
       description: URL of the image just built.
   steps:
+    - name: prepare-docker-config
+      image: registry.access.redhat.com/ubi9/ubi-minimal
+      script: |
+        #!/bin/sh
+        set -e
+
+        echo "Preparing Docker config..."
+
+        mkdir -p /tekton/home/.docker
+
+        if [ -f /kaniko/.docker/.dockercfg ]; then
+            cp /kaniko/.docker/.dockercfg /tekton/home/.docker/config.json
+            echo "config.json created"
+            cat /tekton/home/.docker/config.json
+        else
+            echo ".dockercfg not found!"
+            exit 1
+        fi
+
+        export DOCKER_CONFIG=/tekton/home/.docker
     - name: build-and-push
       workingDir: $(workspaces.source.path)
       image: $(params.BUILDER_IMAGE)
@@ -58,6 +78,9 @@ spec:
       # makes it explicit that it needs to run as root.
       securityContext:
         runAsUser: 0
+      env:
+        - name: DOCKER_CONFIG
+          value: /tekton/home/.docker
     - name: write-url
       image: docker.io/library/bash:5.1.4@sha256:c523c636b722339f41b6a431b44588ab2f762c5de5ec3bd7964420ff982fb1d9
       script: |
