@@ -1,0 +1,12 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: docker-check
+spec:
+  steps:
+    - name: check-docker
+      image: docker:27-cli
+      script: |
+        #!/bin/sh
+        echo "Checking Docker..."
+        docker version

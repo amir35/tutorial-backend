@@ -1,0 +1,86 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+
+metadata:
+  name: tutorial-build-pipeline
+
+spec:
+
+  params:
+    - name: url
+      type: string
+
+    - name: revision
+      type: string
+      default: main
+
+    - name: image
+      type: string
+
+  workspaces:
+    - name: shared-workspace
+    - name: docker-config
+
+  tasks:
+
+    - name: clone-source
+
+      taskRef:
+        name: git-clone
+
+      params:
+        - name: url
+          value: $(params.url)
+
+        - name: revision
+          value: $(params.revision)
+
+        - name: deleteExisting
+          value: "true"
+
+      workspaces:
+        - name: output
+          workspace: shared-workspace
+
+    - name: build-project
+
+      runAfter:
+        - clone-source
+
+      taskRef:
+        name: maven-build
+
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+    - name: buildah-build
+
+      runAfter:
+        - build-project
+
+      taskRef:
+        name: buildah
+
+      params:
+        - name: IMAGE
+          value: default-route-openshift-image-registry.apps.rm3.7wse.p1.openshiftapps.com/amirahmad2204-dev/tutorial-backend:1.0
+
+        - name: DOCKERFILE
+          value: repo/Dockerfile
+
+        - name: CONTEXT
+          value: repo
+
+        - name: STORAGE_DRIVER
+          value: vfs
+
+        - name: FORMAT
+          value: docker
+
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+        - name: dockerconfig
+          workspace: docker-config
