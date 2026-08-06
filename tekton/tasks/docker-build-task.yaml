@@ -1,0 +1,35 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: docker-build
+spec:
+  workspaces:
+    - name: source
+
+  params:
+    - name: IMAGE
+      type: string
+      description: Docker image name
+
+  steps:
+    - name: docker-build
+      image: docker:27-cli
+      workingDir: $(workspaces.source.path)/repo
+      script: |
+        #!/bin/sh
+        set -e
+
+        echo "Current Directory:"
+        pwd
+
+        echo "Project Files:"
+        ls -la
+
+        echo "Target Folder:"
+        ls -la target
+
+        echo "Starting Docker Build..."
+
+        docker build \
+          -t $(params.IMAGE) \
+          .
