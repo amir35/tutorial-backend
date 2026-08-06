@@ -1,7 +1,0 @@
-apiVersion: tekton.dev/v1
-kind: TaskRun
-metadata:
-  name: docker-check-run
-spec:
-  taskRef:
-    name: docker-check
